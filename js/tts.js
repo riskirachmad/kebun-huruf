@@ -11,6 +11,9 @@ const TTS = (function () {
   let arVoice = null;
   let idVoice = null;
   let cadangan = null;
+  // Naikkan angkanya kalau file audio diganti, supaya browser tidak
+  // memutar file lama yang masih tersimpan di cache.
+  const VERSI = 4;
 
   player.preload = 'auto';
   player.setAttribute('playsinline', '');
@@ -64,7 +67,7 @@ const TTS = (function () {
   function speakFile(name, text, lang) {
     if (synth) synth.cancel();
     cadangan = function () { speakTts(text, lang); };
-    player.src = 'audio/' + name;
+    player.src = 'audio/' + name + '?v=' + VERSI;
     player.currentTime = 0;
     const p = player.play();
     if (p && p.catch) {
