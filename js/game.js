@@ -81,26 +81,49 @@
     return shuffle(arr).slice(0, n);
   }
 
-  function makeQuestion(stage, h) {
-    const others = HURUF.filter(function (x) { return x.ch !== h.ch; });
+  function kelompok(ch) {
+    for (let i = 0; i < MIRIP.length; i++) {
+      if (MIRIP[i].indexOf(ch) !== -1) return i;
+    }
+    return -1;
+  }
 
+  // Huruf lain yang bentuknya tidak mirip, supaya pilihan tidak membingungkan
+  function lainBeda(h, n) {
+    const kj = kelompok(h.ch);
+    const beda = HURUF.filter(function (x) {
+      return x.ch !== h.ch && kelompok(x.ch) !== kj;
+    });
+    return pick(beda, n);
+  }
+
+  // Bandingkan jawaban tanpa karakter penyambung huruf (ZWJ) atau tatweel
+  function sama(a, b) {
+    function bersih(s) {
+      s = String(s).replace(/[\u200D\u0640]/g, '');
+      return s.normalize ? s.normalize('NFC') : s;
+    }
+    return bersih(a) === bersih(b);
+  }
+
+  function makeQuestion(stage, h) {
     if (stage === 0) {
-      const options = shuffle([h.ch].concat(pick(others, 3).map(function (x) { return x.ch; })));
-      return { audio: h.ch, prompt: 'Dengarkan, lalu tap huruf yang kamu dengar', options: options, correct: h.ch };
+      const options = shuffle([h.ch].concat(lainBeda(h, 2).map(function (x) { return x.ch; })));
+      return { audio: h.ch, prompt: 'Dengarkan, lalu tap huruf yang kamu dengar', options: options, correct: h.ch, sebut: h.nama };
     }
 
     if (stage === 1) {
       const fat = HARAKAT[0].tanda;
       const correct = h.ch + fat;
-      const options = shuffle([correct].concat(pick(others, 2).map(function (x) { return x.ch + fat; })));
-      return { audio: correct, prompt: 'Dengarkan, lalu tap yang bunyinya sama', options: options, correct: correct };
+      const options = shuffle([correct].concat(lainBeda(h, 2).map(function (x) { return x.ch + fat; })));
+      return { audio: correct, prompt: 'Dengarkan, lalu tap yang bunyinya sama', options: options, correct: correct, sebut: h.nama + ' fathah' };
     }
 
     // stage 2: kasrah atau dhammah, pilihan berisi tiga harakat dari huruf yang sama
     const hk = Math.random() < 0.5 ? HARAKAT[1] : HARAKAT[2];
     const correct = h.ch + hk.tanda;
     const options = shuffle(HARAKAT.map(function (x) { return h.ch + x.tanda; }));
-    return { audio: correct, prompt: 'Dengarkan, lalu tap bunyi yang kamu dengar', options: options, correct: correct };
+    return { audio: correct, prompt: 'Dengarkan, lalu tap bunyi yang kamu dengar', options: options, correct: correct, sebut: h.nama + ' ' + hk.nama };
   }
 
   // Tahap huruf sambung: 4 soal acak dari huruf yang bisa disambung
@@ -116,7 +139,8 @@
         audio: x.h.ch,
         prompt: 'Tap bentuk huruf ini yang ' + x.p.frase,
         options: shuffle(forms),
-        correct: x.p.bentuk(x.h.ch)
+        correct: x.p.bentuk(x.h.ch),
+        sebut: x.h.nama
       };
     });
   }
@@ -232,7 +256,7 @@
     const q = quiz.qs[quiz.idx];
     const bar = document.getElementById('bar');
 
-    if (btn.dataset.v === q.correct) {
+    if (sama(btn.dataset.v, q.correct)) {
       quiz.busy = true;
       btn.classList.add('right');
       document.querySelectorAll('.opt').forEach(function (b) { b.disabled = true; });
@@ -243,12 +267,17 @@
     } else {
       quiz.wrong++;
       btn.classList.add('wrong');
-      btn.disabled = true;
+      // Tunjukkan jawaban yang benar, lalu sebut namanya dalam bahasa Indonesia
+      const benar = Array.prototype.slice.call(document.querySelectorAll('.opt')).find(function (b) {
+        return sama(b.dataset.v, q.correct);
+      });
+      if (benar) benar.classList.add('right');
       const msg = pick(WRONG_TEXT, 1)[0];
       bar.className = 'bar bad';
-      bar.innerHTML = '<div class="bar-in"><span>' + msg + '</span></div>';
-      TTS.speak(msg, 'id');
-      setTimeout(playCurrent, 1300);
+      bar.innerHTML = '<div class="bar-in"><span>' + msg + ' Ini <b>' + q.correct + '</b> — ' +
+        q.sebut + '.</span></div>';
+      TTS.speak(msg + ' Ini ' + q.sebut + '.', 'id');
+      setTimeout(playCurrent, 1600);
     }
   }
 

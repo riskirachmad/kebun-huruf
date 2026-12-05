@@ -12,6 +12,7 @@ Buka `index.html` di browser, atau pakai tombol Run di aplikasi.
 - 28 huruf hijaiyah dalam urutan acak yang tetap (ditetapkan di `js/data.js`), dibagi 7 kelompok, masing-masing 4 huruf.
 - Peta berbentuk jalur berkelok seperti Duolingo. Level berikutnya berwarna biru, yang selesai hijau, yang terkunci abu-abu. Setelah menjawab, bilah bawah muncul dengan tombol Lanjut.
 - Tiap kelompok punya 4 level, masing-masing 4 soal: Kenal Huruf, Bunyi A (fathah), Bunyi I dan U (kasrah dan dhammah), dan Huruf Sambung (bentuk awal, tengah, akhir, sendiri).
+- Pilihan jawaban diambil dari huruf yang bentuknya tidak mirip (misalnya fa tidak diberi pilihan qaf), supaya anak tidak bingung. Kalau jawabannya salah, jawaban yang benar ditandai hijau dan namanya disebut, jadi anak tetap belajar.
 - Bintang: 3 jika tanpa salah, 2 jika satu salah, 1 jika selesai.
 - Lencana: Pengenal Huruf, Pembaca Bunyi A, Pembaca Bunyi I dan U, Penyambung Huruf, Sempurna Masya Allah, dan Juara Kebun.
 - Setelah 5 menit main, kelinci minta istirahat.

@@ -77,3 +77,21 @@ const POSISI = [
   { nama: 'tengah', frase: 'ada di tengah kata', bentuk: function (ch) { return ZWJ + ch + ZWJ; } },
   { nama: 'akhir', frase: 'ada di akhir kata', bentuk: function (ch) { return ZWJ + ch; } }
 ];
+
+
+// Huruf yang bentuknya mirip dikelompokkan. Pilihan jawaban diambil dari
+// kelompok lain, supaya anak tidak bingung membedakan huruf yang mirip.
+// Contoh: fa dan qaf, atau ba, ta, tsa, nun, ya.
+const MIRIP = [
+  ['ب', 'ت', 'ث', 'ن', 'ي'],
+  ['ج', 'ح', 'خ'],
+  ['د', 'ذ', 'ر', 'ز'],
+  ['س', 'ش', 'ص', 'ض'],
+  ['ط', 'ظ'],
+  ['ع', 'غ'],
+  ['ف', 'ق'],
+  ['ك', 'ل', 'م'],
+  ['ه'],
+  ['ا'],
+  ['و']
+];
