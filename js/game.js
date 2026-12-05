@@ -29,18 +29,35 @@
   let istirahat = false;
   let mulai = Date.now();
 
+  function bisaSimpan() {
+    try {
+      localStorage.setItem(STORE_KEY + '.cek', '1');
+      localStorage.removeItem(STORE_KEY + '.cek');
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   function loadSave() {
+    // Kalau browser memblokir penyimpanan (mode privat), peta memberi tahu
+    if (!bisaSimpan()) return { stars: {}, badges: [], tersimpan: false };
     try {
       const d = JSON.parse(localStorage.getItem(STORE_KEY));
-      if (d && d.stars && d.badges) return d;
-    } catch (e) { /* abaikan, mulai baru */ }
-    return { stars: {}, badges: [] };
+      if (d && d.stars && d.badges) {
+        d.tersimpan = true;
+        return d;
+      }
+    } catch (e) { /* data lama rusak, mulai baru */ }
+    return { stars: {}, badges: [], tersimpan: true };
   }
 
   function persist() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(save));
-    } catch (e) { /* penyimpanan tidak tersedia */ }
+    } catch (e) {
+      save.tersimpan = false;
+    }
   }
 
   function stageDone(s, stage) {
@@ -155,7 +172,7 @@
     quiz = null;
     app.innerHTML =
       '<div class="card">' +
-      '<div class="bunny big">🐰</div>' +
+      '<div class="bunny big" aria-hidden="true">🐰</div>' +
       '<h2>Istirahat dulu ya!</h2>' +
       '<p class="msg">Masya Allah, kamu sudah hebat! Kelinci mau minum air dulu. Yuk istirahat sebentar ya.</p>' +
       '<div class="row"><button class="primary" data-act="lanjut">Lanjut main</button></div>' +
@@ -169,7 +186,7 @@
 
     const badgesHtml = BADGES.map(function (b) {
       const on = save.badges.indexOf(b.id) !== -1 ? ' on' : '';
-      return '<div class="badge' + on + '"><span>' + b.icon + '</span><small>' + b.nama + '</small></div>';
+      return '<div class="badge' + on + '"><span aria-hidden="true">' + b.icon + '</span><small>' + b.nama + '</small></div>';
     }).join('');
 
     // Jalur berkelok seperti Duolingo: hijau = selesai, biru = berikutnya, abu-abu = terkunci
@@ -182,20 +199,24 @@
         const cls = 'node' + (locked ? ' locked' : '') + (current ? ' current' : '');
         const icon = locked ? '🔒' : (n ? '✓' : '▶');
         return '<div class="lvl pos' + (s % 2) + '">' +
-          '<button class="' + cls + '" data-act="level" data-i="' + i + '"' + (locked ? ' disabled' : '') + '>' + icon + '</button>' +
+          '<button class="' + cls + '" data-act="level" data-i="' + i + '"' + (locked ? ' disabled' : '') +
+          ' aria-label="Level ' + LEVELS[i].no + ', ' + st.nama + (locked ? ', masih terkunci' : '') + '">' +
+          '<span aria-hidden="true">' + icon + '</span></button>' +
           '<small class="node-name">' + st.nama + '</small>' +
-          '<span class="stars">' + starsText(n) + '</span></div>';
+          '<span class="stars" aria-label="' + n + ' dari 3 bintang"><span aria-hidden="true">' + starsText(n) + '</span></span></div>';
       }).join('');
       const letters = batch.map(function (h) { return '<span>' + h.ch + '</span>'; }).join('');
       return '<section class="plot"><div class="letters">' + letters + '</div><div class="path">' + nodes + '</div></section>';
     }).join('');
 
     app.innerHTML =
-      '<header class="top"><div class="bunny">🐰</div><div><h1>Kebun Huruf</h1>' +
+      '<header class="top"><div class="bunny" aria-hidden="true">🐰</div><div><h1>Kebun Huruf</h1>' +
       '<p>Ayo bantu Kelinci memetik wortel dengan mengenal huruf hijaiyah. Semangat!</p></div></header>' +
-      '<div class="scorebar"><span>⭐ ' + total + ' / ' + (LEVELS.length * 3) + '</span>' +
-      '<span>🔥 ' + streakDays() + ' hari</span>' +
-      '<span>🏅 ' + save.badges.length + ' / ' + BADGES.length + '</span></div>' +
+      '<div class="scorebar"><span><span aria-hidden="true">⭐</span> ' + total + ' / ' + (LEVELS.length * 3) + '</span>' +
+      '<span><span aria-hidden="true">🔥</span> ' + streakDays() + ' hari</span>' +
+      '<span><span aria-hidden="true">🏅</span> ' + save.badges.length + ' / ' + BADGES.length + '</span></div>' +
+      (total === 0 ? '<p class="kosong">Belum ada bintang. Ayo mulai level pertama, nanti bintangnya berkumpul di sini.</p>' : '') +
+      (save.tersimpan === false ? '<p class="kosong">Browser ini tidak mengizinkan penyimpanan, jadi bintang bisa hilang saat halaman ditutup.</p>' : '') +
       '<section class="badges">' + badgesHtml + '</section>' +
       plots +
       '<footer><button class="ghost small" data-act="reset">Mulai dari awal</button></footer>';
@@ -208,7 +229,8 @@
     const batch = BATCHES[lv.batch];
     const st = STAGES[lv.stage];
     const letters = batch.map(function (h) {
-      return '<button class="big-letter" data-act="say" data-t="' + h.ch + '"><span>' + h.ch +
+      return '<button class="big-letter" data-act="say" data-t="' + h.ch + '"' +
+        ' aria-label="Dengar bunyi huruf ' + h.nama + '"><span>' + h.ch +
         '</span><small>' + h.nama + '</small></button>';
     }).join('');
 
@@ -238,13 +260,15 @@
 
     app.innerHTML =
       '<div class="quiz">' +
-      '<div class="quiz-top"><button class="close" data-act="map" aria-label="Keluar">✕</button>' +
-      '<div class="progress"><div class="fill" style="width:' + pct + '%"></div></div></div>' +
+      '<div class="quiz-top"><button class="close" data-act="map" aria-label="Keluar dari soal">✕</button>' +
+      '<div class="progress" role="progressbar" aria-label="Soal ' + (quiz.idx + 1) + ' dari ' + quiz.qs.length + '"' +
+      ' aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
+      '<div class="fill" style="width:' + pct + '%"></div></div></div>' +
       '<p class="prompt">' + q.prompt + '</p>' +
       '<button class="speaker" data-act="play" aria-label="Dengarkan lagi">🔊</button>' +
       '<div class="options' + (q.options.length === 3 ? ' three' : '') + '">' + opts + '</div>' +
       '</div>' +
-      '<div class="bar" id="bar"></div>';
+      '<div class="bar" id="bar" role="status" aria-live="polite"></div>';
   }
 
   function playCurrent() {
@@ -274,7 +298,7 @@
       if (benar) benar.classList.add('right');
       const msg = pick(WRONG_TEXT, 1)[0];
       bar.className = 'bar bad';
-      bar.innerHTML = '<div class="bar-in"><span>' + msg + ' Ini <b>' + q.correct + '</b> — ' +
+      bar.innerHTML = '<div class="bar-in"><span>' + msg + ' Jawabannya <b>' + q.correct + '</b>, ' +
         q.sebut + '.</span></div>';
       TTS.speak(msg + ' Ini ' + q.sebut + '.', 'id');
       setTimeout(playCurrent, 1600);
@@ -310,11 +334,12 @@
 
     app.innerHTML =
       '<div class="card">' +
-      '<div class="bunny big">🐰</div>' +
+      '<div class="bunny big" aria-hidden="true">🐰</div>' +
       '<h2>Level ' + lv.no + ' selesai!</h2>' +
-      '<div class="big-stars">' + starsText(stars) + '</div>' +
+      '<div class="big-stars"><span aria-hidden="true">' + starsText(stars) + '</span>' +
+      '<span class="sr">' + stars + ' dari 3 bintang</span></div>' +
       '<p class="msg">' + msg + '</p>' +
-      earned.map(function (b) { return '<div class="new-badge">' + b.icon + ' Lencana baru: ' + b.nama + '</div>'; }).join('') +
+      earned.map(function (b) { return '<div class="new-badge"><span aria-hidden="true">' + b.icon + '</span> Lencana baru: ' + b.nama + '</div>'; }).join('') +
       '<div class="row">' +
       '<button class="ghost" data-act="map">Peta</button>' +
       '<button class="ghost" data-act="level" data-i="' + i + '">Main lagi</button>' +
@@ -339,7 +364,7 @@
 
   function resetAll() {
     if (!confirm('Hapus semua bintang dan lencana?')) return;
-    save = { stars: {}, badges: [] };
+    save = { stars: {}, badges: [], tersimpan: save.tersimpan };
     persist();
     showMap();
   }

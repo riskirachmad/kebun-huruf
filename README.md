@@ -27,11 +27,17 @@ Kalau file belum ada atau gagal diputar, game memakai suara Text-to-Speech dari 
 
 Kredit: dataset pelafalan huruf hijaiyah oleh Reinjin, rekaman santri MTS/MA Pondok Tahfidz Yanbuul Qur'an Menawan Kudus, lisensi AFL-3.0. https://huggingface.co/datasets/Reinjin/Pelafalan_Huruf_Hijaiyah
 
+## Tampilan
+
+Arah desain ada di `DESIGN.md`: palet tiga warna inti dan satu aksen, dial ENERGY 2 / RHYTHM 3 / MOTION 2, radius dan bayangan yang alasannya ditulis. Tampilannya dibuat dengan aturan antislop: kontras WCAG AA, fokus keyboard selalu terlihat, target sentuh minimal 48px, gerak berhenti saat HP memakai setelan kurangi gerakan, dan peta punya keadaan kosong serta pemberitahuan kalau browser memblokir penyimpanan.
+
+Kelinci masih placeholder, belum ilustrasi asli.
+
 ## Mengubah isi
 
 - Huruf, urutan, harakat, dan tahap: `js/data.js`.
 - Logika level, soal, lencana, dan istirahat: `js/game.js`.
-- Tampilan: `css/style.css`.
+- Tampilan: `css/style.css`, arahnya `DESIGN.md`.
 
 ## Catatan
 
