@@ -20,10 +20,11 @@ Buka `index.html` di browser, atau pakai tombol Run di aplikasi.
 
 ## Suara
 
-Memakai suara Text-to-Speech dari iPhone (Web Speech API). Tanpa kunci dan tanpa file audio.
-Untuk suara Arab yang bagus, di iPhone buka:
-Pengaturan > Aksesibilitas > Konten yang Diucapkan > Suara > Arab, lalu unduh suara yang ada.
-Jika tidak ada suara Arab, game tetap jalan dengan suara bawaan perangkat.
+Huruf Arab memakai file di folder `audio/`. File ini dibuat dengan suara Piper `ar_JO-clartts-medium` oleh GitHub Actions (`.github/workflows/make-audio.yml`, skrip `scripts/make_audio.py`). Workflow jalan otomatis saat skrip diubah, atau manual lewat tab Actions > Run workflow. Hasilnya di-commit ke `audio/`.
+
+Kalau file belum ada, game memakai suara Text-to-Speech dari iPhone (Web Speech API). Pujian dan pesan dalam bahasa Indonesia selalu memakai suara iPhone.
+
+Kredit suara: `ar_JO-clartts-medium` dari Piper (rhasspy/piper-voices). Dataset: clartts.com, lisensi CC BY 4.0. Dilatih dari basis rdh (CC0).
 
 ## Mengubah isi
 

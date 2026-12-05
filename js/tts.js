@@ -1,10 +1,13 @@
-// Suara memakai Web Speech API bawaan perangkat (gratis, tanpa kunci).
-// Untuk suara yang lebih bagus nanti, ganti isi speak() dengan file audio neural.
+// Suara Arab: pakai file audio hasil Piper di audio/ (lewat audio/manifest.json)
+// kalau sudah ada. Kalau belum, pakai suara Text-to-Speech bawaan iPhone.
+// Pujian dan pesan dalam bahasa Indonesia selalu memakai suara iPhone.
 
 const TTS = (function () {
   const synth = window.speechSynthesis || null;
   let arVoice = null;
   let idVoice = null;
+  let manifest = {};
+  let player = null;
 
   function pickVoice(voices, prefix) {
     const list = voices.filter(function (v) {
@@ -30,9 +33,21 @@ const TTS = (function () {
     synth.onvoiceschanged = loadVoices;
   }
 
-  // lang: 'ar' untuk huruf dan bunyi, 'id' untuk pujian dan pesan
-  function speak(text, lang) {
+  fetch('audio/manifest.json')
+    .then(function (r) { return r.ok ? r.json() : {}; })
+    .then(function (m) { manifest = m; })
+    .catch(function () { manifest = {}; });
+
+  function stopFile() {
+    if (player) {
+      player.pause();
+      player = null;
+    }
+  }
+
+  function speakTts(text, lang) {
     if (!synth) return;
+    stopFile();
     const isArabic = lang !== 'id';
     const u = new SpeechSynthesisUtterance(text);
     u.lang = isArabic ? 'ar-SA' : 'id-ID';
@@ -42,6 +57,18 @@ const TTS = (function () {
     u.pitch = 1.1;
     synth.cancel();
     synth.speak(u);
+  }
+
+  // lang: 'ar' untuk huruf dan bunyi, 'id' untuk pujian dan pesan
+  function speak(text, lang) {
+    if (lang !== 'id' && manifest[text]) {
+      if (synth) synth.cancel();
+      stopFile();
+      player = new Audio('audio/' + manifest[text]);
+      player.play().catch(function () { speakTts(text, lang); });
+      return;
+    }
+    speakTts(text, lang);
   }
 
   return { speak: speak };
