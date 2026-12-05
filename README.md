@@ -20,11 +20,11 @@ Buka `index.html` di browser, atau pakai tombol Run di aplikasi.
 
 ## Suara
 
-Huruf Arab memakai file di folder `audio/`. File ini dibuat dengan suara Piper `ar_JO-clartts-medium` oleh GitHub Actions (`.github/workflows/make-audio.yml`, skrip `scripts/make_audio.py`). Workflow jalan otomatis saat skrip diubah, atau manual lewat tab Actions > Run workflow. Hasilnya di-commit ke `audio/`.
+Huruf Arab memakai rekaman asli santri Pondok Tahfidz Yanbuul Qur'an Menawan Kudus, dari dataset `Reinjin/Pelafalan_Huruf_Hijaiyah` di Hugging Face (lisensi AFL-3.0). Workflow `.github/workflows/make-audio.yml` dan skrip `scripts/make_audio.py` mengunduh dataset, memilih satu rekaman untuk tiap huruf dan harakat, lalu menyimpannya sebagai `audio/<kode>.mp3` dan `audio/manifest.js`. Workflow jalan otomatis saat skrip diubah, atau manual lewat tab Actions > Run workflow.
 
-Kalau file belum ada, game memakai suara Text-to-Speech dari iPhone (Web Speech API). Pujian dan pesan dalam bahasa Indonesia selalu memakai suara iPhone.
+Kalau file belum ada atau gagal diputar, game memakai suara Text-to-Speech dari iPhone (Web Speech API). Pujian dan pesan dalam bahasa Indonesia selalu memakai suara iPhone.
 
-Kredit suara: `ar_JO-clartts-medium` dari Piper (rhasspy/piper-voices). Dataset: clartts.com, lisensi CC BY 4.0. Dilatih dari basis rdh (CC0).
+Kredit: dataset pelafalan huruf hijaiyah oleh Reinjin, rekaman santri MTS/MA Pondok Tahfidz Yanbuul Qur'an Menawan Kudus, lisensi AFL-3.0. https://huggingface.co/datasets/Reinjin/Pelafalan_Huruf_Hijaiyah
 
 ## Mengubah isi
 

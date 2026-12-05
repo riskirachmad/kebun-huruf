@@ -221,8 +221,6 @@
       '<div class="options' + (q.options.length === 3 ? ' three' : '') + '">' + opts + '</div>' +
       '</div>' +
       '<div class="bar" id="bar"></div>';
-
-    setTimeout(playCurrent, 500);
   }
 
   function playCurrent() {
@@ -332,11 +330,17 @@
 
     if (act === 'map') showMap();
     else if (act === 'level') showIntro(parseInt(el.dataset.i, 10));
-    else if (act === 'start') runQuiz(parseInt(el.dataset.i, 10));
+    else if (act === 'start') {
+      runQuiz(parseInt(el.dataset.i, 10));
+      playCurrent();
+    }
     else if (act === 'say') TTS.speak(el.dataset.t, 'ar');
     else if (act === 'play') playCurrent();
     else if (act === 'opt') answer(el);
-    else if (act === 'next') next();
+    else if (act === 'next') {
+      next();
+      playCurrent();
+    }
     else if (act === 'reset') resetAll();
   });
 

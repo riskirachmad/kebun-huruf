@@ -20,15 +20,12 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Pasang Piper, ffmpeg, dan unduh suara
+      - name: Unduh rekaman asli hijaiyah
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
-          pip install piper-tts
-          mkdir -p models
-          BASE=https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/clartts/medium
-          curl -L -o models/ar_JO-clartts-medium.onnx "$BASE/ar_JO-clartts-medium.onnx"
-          curl -L -o models/ar_JO-clartts-medium.onnx.json "$BASE/ar_JO-clartts-medium.onnx.json"
+          sudo apt-get install -y ffmpeg unzip
+          curl -L -f -o dataset.zip "https://huggingface.co/datasets/Reinjin/Pelafalan_Huruf_Hijaiyah/resolve/main/dataset.zip"
+          ls -lh dataset.zip
 
       - name: Buat file audio
         run: python scripts/make_audio.py
@@ -41,6 +38,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Tidak ada perubahan"
           else
-            git commit -m "Perbarui audio Arab"
+            git commit -m "Perbarui audio huruf hijaiyah"
             git push
           fi

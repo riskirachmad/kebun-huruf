@@ -1,13 +1,19 @@
-// Suara Arab: pakai file audio hasil Piper di audio/ (lewat audio/manifest.json)
-// kalau sudah ada. Kalau belum, pakai suara Text-to-Speech bawaan iPhone.
+// Suara Arab: rekaman asli santri di folder audio/ (daftar filenya di
+// audio/manifest.js). Kalau file belum ada atau gagal diputar, pakai
+// Text-to-Speech bawaan iPhone.
 // Pujian dan pesan dalam bahasa Indonesia selalu memakai suara iPhone.
 
 const TTS = (function () {
   const synth = window.speechSynthesis || null;
+  const files = window.AUDIO_FILES || {};
+  // Satu pemutar dipakai terus, supaya iPhone mengizinkan suaranya
+  const player = new Audio();
   let arVoice = null;
   let idVoice = null;
-  let manifest = {};
-  let player = null;
+  let cadangan = null;
+
+  player.preload = 'auto';
+  player.setAttribute('playsinline', '');
 
   function pickVoice(voices, prefix) {
     const list = voices.filter(function (v) {
@@ -33,21 +39,8 @@ const TTS = (function () {
     synth.onvoiceschanged = loadVoices;
   }
 
-  fetch('audio/manifest.json')
-    .then(function (r) { return r.ok ? r.json() : {}; })
-    .then(function (m) { manifest = m; })
-    .catch(function () { manifest = {}; });
-
-  function stopFile() {
-    if (player) {
-      player.pause();
-      player = null;
-    }
-  }
-
   function speakTts(text, lang) {
     if (!synth) return;
-    stopFile();
     const isArabic = lang !== 'id';
     const u = new SpeechSynthesisUtterance(text);
     u.lang = isArabic ? 'ar-SA' : 'id-ID';
@@ -59,15 +52,36 @@ const TTS = (function () {
     synth.speak(u);
   }
 
+  function gagal() {
+    if (!cadangan) return;
+    const f = cadangan;
+    cadangan = null;
+    f();
+  }
+
+  // Rekaman asli diputar dulu. Kalau filenya tidak ada atau iPhone
+  // menolak memutarnya, suara pindah ke Text-to-Speech.
+  function speakFile(name, text, lang) {
+    if (synth) synth.cancel();
+    cadangan = function () { speakTts(text, lang); };
+    player.src = 'audio/' + name;
+    player.currentTime = 0;
+    const p = player.play();
+    if (p && p.catch) {
+      p.catch(function () { gagal(); });
+    }
+  }
+
+  player.addEventListener('error', function () { gagal(); });
+
   // lang: 'ar' untuk huruf dan bunyi, 'id' untuk pujian dan pesan
   function speak(text, lang) {
-    if (lang !== 'id' && manifest[text]) {
-      if (synth) synth.cancel();
-      stopFile();
-      player = new Audio('audio/' + manifest[text]);
-      player.play().catch(function () { speakTts(text, lang); });
+    const name = lang !== 'id' ? files[text] : null;
+    if (name) {
+      speakFile(name, text, lang);
       return;
     }
+    player.pause();
     speakTts(text, lang);
   }
 
